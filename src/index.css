@@ -23,7 +23,40 @@ button:focus-visible, input:focus-visible, summary:focus-visible { outline: 2px 
 .showroom-header { padding: 8px 0 22px; }
 .showroom-header p { color: var(--muted); font-weight: 650; }
 .showroom-header h1 { font: 400 clamp(2.1rem, 5vw, 4rem)/1.07 Georgia, serif; letter-spacing: -.05em; }
-.workspace { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 14px; align-items: start; }
+.workspace { display: grid; grid-template-columns: minmax(205px, 250px) minmax(0, 1fr) minmax(205px, 255px); gap: 14px; align-items: start; }
+.elevation { background: #eae5da; padding: 14px; }
+.elevation-header, .elevation-footer { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 7px; }
+.elevation-header h2 { margin: 0; }
+.view-switch { display: flex; gap: 3px; padding: 3px; background: #dfd9ce; border-radius: 6px; }
+.view-switch button { background: transparent; padding: 4px 8px; border: 0; border-radius: 4px; color: var(--ink); font-size: .82rem; }
+.view-switch button[aria-pressed="true"] { background: #fffaf0; box-shadow: 0 1px 3px #312c221b; color: var(--blue); }
+.wardrobe-plan { width: 100%; height: auto; display: block; overflow: visible; user-select: none; }
+.dimension-lines { pointer-events: none; }
+.dimension-lines path { stroke: #2f679f; stroke-width: 1.2; fill: none; }
+.dimension-lines text { fill: #204f78; font: 600 18px "IBM Plex Mono", Consolas, monospace; }
+.dimension-lines text[data-active="true"] { fill: #174875; font-weight: 800; }
+.elevation-section { cursor: pointer; outline: none; }
+.elevation-section:focus-visible .selection-outline { stroke: #174875; stroke-width: 5; stroke-dasharray: 6 3; }
+.door-face { opacity: 1; transition: opacity .18s ease; pointer-events: none; }
+.door-face[data-visible="false"] { opacity: 0; }
+.divider { cursor: col-resize; touch-action: none; outline: none; }
+.divider-line { stroke: transparent; stroke-width: 3; }
+.divider:hover .divider-line, .divider:focus-visible .divider-line, .divider:active .divider-line { stroke: #225d99; }
+.divider-handle { fill: #f9f5eb; stroke: #71655a; }
+.divider:hover .divider-handle, .divider:focus-visible .divider-handle { stroke: #225d99; stroke-width: 2; }
+.divider-arrows { fill: none; stroke: #38536a; stroke-width: 1.6; pointer-events: none; }
+.elevation-footer { color: var(--muted); }
+.drag-notice { color: #6b411f; min-height: 1.55em; margin-top: 5px; font-size: .85rem; }
+@media (max-width: 950px) {
+  .workspace { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .elevation { grid-column: 1 / -1; grid-row: 1; }
+}
+@media (max-width: 550px) {
+  .workspace { grid-template-columns: minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .door-face { transition: none; }
+}
 .panel { background: var(--surface); border: 1px solid var(--line); padding: 16px; border-radius: 9px; min-width: 0; }
 .panel h2 { margin-bottom: 12px; }
 .dimensions { display: grid; gap: 9px; margin-bottom: 18px; }
