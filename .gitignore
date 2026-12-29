@@ -29,3 +29,6 @@ dist-ssr
 AGENTS*.md
 .codex/
 .agents/
+
+test-results/
+playwright-report/
