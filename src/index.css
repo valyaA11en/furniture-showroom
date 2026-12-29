@@ -1,0 +1,26 @@
+:root {
+  font: 16px/1.5 "Instrument Sans", "Segoe UI", sans-serif;
+  color: #25201c;
+  background: #f5f0e8;
+}
+
+body {
+  margin: 0;
+}
+
+.showroom {
+  max-width: 70rem;
+  margin-inline: auto;
+  padding: clamp(2rem, 9vw, 8rem) 1.5rem;
+}
+
+.showroom h1 {
+  margin: 0;
+  font: 400 clamp(2.5rem, 8vw, 6rem)/1 Georgia, serif;
+  letter-spacing: -0.055em;
+}
+
+.showroom p {
+  margin: 1.25rem 0 0;
+  color: #605447;
+}
