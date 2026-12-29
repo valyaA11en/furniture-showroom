@@ -9,6 +9,7 @@ import { applyWardrobeEdit, initialLoad, replace, undo, useWardrobe, useWardrobe
 export function App() {
   const { present: wardrobe, history } = useWardrobe(state => state.wardrobe)
   const dispatch = useWardrobeDispatch()
+  const [settingsOpen, setSettingsOpen] = useState(false)
   const [selectedId, setSelectedId] = useState('center')
   const [preview, setPreview] = useState<Wardrobe>()
   const [feedback, setFeedback] = useState(() => initialLoad.kind === 'error' ? initialLoad.message : '')
@@ -44,7 +45,16 @@ export function App() {
       <div className="workspace">
         <WardrobeControls wardrobe={displayed} active={selected.id} onSelect={setSelectedId} onEdit={commit} />
         <Elevation wardrobe={displayed} selected={selected.id} onSelect={setSelectedId} onEdit={commit} onPreview={setPreview} />
-        <section className="panel section-settings" aria-label="Выбранная секция">
+        <button type="button" className="secondary mobile-settings-toggle"
+          aria-expanded={settingsOpen} aria-controls="section-settings"
+          onClick={() => setSettingsOpen(open => !open)}>Настройки секции</button>
+        <section className="panel section-settings" id="section-settings"
+          data-open={settingsOpen} aria-label="Выбранная секция">
+          <button type="button" className="secondary mobile-settings-close"
+            onClick={() => {
+              setSettingsOpen(false)
+              document.querySelector<HTMLButtonElement>('.mobile-settings-toggle')?.focus()
+            }}>Закрыть настройки</button>
           <SectionControls key={selected.id} wardrobe={displayed} section={selected} onEdit={commit} />
         </section>
       </div>

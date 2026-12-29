@@ -96,3 +96,21 @@ summary { cursor: pointer; }
 dl { margin: 6px 0 0; }
 dl div { display: flex; justify-content: space-between; gap: 14px; }
 dd { margin: 0; }
+
+.mobile-settings-toggle, .mobile-settings-close { display: none; }
+@media (max-width: 550px) {
+  .mobile-settings-toggle { display: block; grid-row: 2; justify-self: start; }
+  .section-settings { display: none; }
+  .section-settings[data-open="true"] {
+    display: block;
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 3;
+    max-height: 65dvh;
+    overflow-y: auto;
+    border-radius: 12px 12px 0 0;
+    box-shadow: 0 -8px 32px #25272430;
+    padding-bottom: max(16px, env(safe-area-inset-bottom));
+  }
+  .mobile-settings-close { display: inline-block; margin-bottom: 12px; }
+}
