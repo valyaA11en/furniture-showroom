@@ -88,6 +88,10 @@ legend { font-size: .9rem; font-weight: 650; margin-bottom: 5px; padding: 0; }
 .quiet { color: #83362d; border-color: transparent; }
 .estimate { margin-top: 14px; display: flex; gap: 16px; justify-content: space-between; flex-wrap: wrap; }
 output { display: block; font-size: 1.55rem; font-weight: 680; }
+.estimate-actions { display: flex; flex-wrap: wrap; align-items: start; gap: 7px; }
+.primary { border: 1px solid #252724; background: #252724; color: #fffaf0; padding: 7px 12px; border-radius: 5px; }
+.primary:hover:not(:disabled) { background: #45413b; }
+.save-feedback { flex-basis: 100%; color: var(--muted); font-size: .85rem; }
 summary { cursor: pointer; }
 dl { margin: 6px 0 0; }
 dl div { display: flex; justify-content: space-between; gap: 14px; }

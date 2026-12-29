@@ -1,23 +1,38 @@
 import { useState } from 'react'
 import { SectionControls, WardrobeControls, type Commit } from './wardrobe/Controls'
 import { Elevation } from './wardrobe/Elevation'
-import { applyEdit, type Wardrobe } from './wardrobe/model'
+import type { Wardrobe } from './wardrobe/model'
+import { loadWardrobe, saveWardrobe } from './wardrobe/persistence'
 import { estimate, rubles } from './wardrobe/pricing'
-import { edit, useWardrobe, useWardrobeDispatch } from './wardrobe/store'
+import { applyWardrobeEdit, initialLoad, replace, undo, useWardrobe, useWardrobeDispatch } from './wardrobe/store'
 
 export function App() {
-  const wardrobe = useWardrobe(state => state.wardrobe)
+  const { present: wardrobe, history } = useWardrobe(state => state.wardrobe)
   const dispatch = useWardrobeDispatch()
   const [selectedId, setSelectedId] = useState('center')
   const [preview, setPreview] = useState<Wardrobe>()
+  const [feedback, setFeedback] = useState(() => initialLoad.kind === 'error' ? initialLoad.message : '')
   const displayed = preview ?? wardrobe
   const selected = displayed.sections.find(section => section.id === selectedId) ?? displayed.sections[0]
   const price = estimate(displayed)
 
   const commit: Commit = action => {
-    const result = applyEdit(wardrobe, action)
-    if (!result.ok) return result.message
-    dispatch(edit(action))
+    setFeedback('')
+    return dispatch(applyWardrobeEdit(action))
+  }
+
+  function save() {
+    setFeedback(saveWardrobe(wardrobe) ?? 'Проект сохранён в этом браузере.')
+  }
+
+  function restore() {
+    const result = loadWardrobe()
+    if (result.kind === 'loaded') {
+      dispatch(replace(result.wardrobe))
+      setFeedback('Сохранённый проект открыт.')
+    } else {
+      setFeedback(result.kind === 'empty' ? 'Сохранённых проектов пока нет.' : result.message)
+    }
   }
 
   return (
@@ -39,6 +54,15 @@ export function App() {
           <summary>Разбивка стоимости</summary>
           <dl>{price.items.map(item => <div key={item.label}><dt>{item.label}</dt><dd>{rubles(item.amount)}</dd></div>)}</dl>
         </details>
+        <div className="estimate-actions">
+          <button type="button" className="primary" disabled={Boolean(preview)} onClick={save}>Сохранить</button>
+          <button type="button" className="secondary" disabled={Boolean(preview)} onClick={restore}>Открыть сохранённое</button>
+          <button type="button" className="secondary" disabled={Boolean(preview) || history.length === 0} onClick={() => {
+            dispatch(undo())
+            setFeedback('Последнее изменение отменено.')
+          }}>Отменить последнее изменение</button>
+          {feedback && <p className="save-feedback" role="status">{feedback}</p>}
+        </div>
       </footer>
     </main>
   )
