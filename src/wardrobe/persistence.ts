@@ -16,12 +16,14 @@ function inside(value: unknown, min: number, max: number): value is number {
 
 function parseSection(value: unknown): Section | undefined {
   if (!isRecord(value)) return
-  const { id, width, filling, material, door } = value
+  const { id, width, filling, material, door, leaves, shelves } = value
   if (typeof id !== 'string' || !id.trim() || id.length > 80 || typeof door !== 'boolean') return
   if (filling !== 'shelves' && filling !== 'rail' && filling !== 'drawers') return
   if (material !== 'oak' && material !== 'white') return
   if (!inside(width, minimumWidth({ filling }), dimensions.width.max)) return
-  return { id, width, filling, material, door }
+  if (shelves !== undefined && !inside(shelves, 1, 7)) return
+  if (leaves !== undefined && leaves !== 2) return
+  return { id, width, filling, material, door, leaves, shelves }
 }
 
 function parseWardrobe(value: unknown): Wardrobe | undefined {

@@ -9,6 +9,8 @@ export type Section = {
   filling: Filling
   material: Material
   door: boolean
+  leaves?: 2
+  shelves?: number
 }
 
 export type Wardrobe = {
@@ -27,6 +29,7 @@ export const dimensions = {
 export type Dimension = keyof typeof dimensions
 export const maximumSections = 6
 export const drawerMinimum = 450
+export const drawerCount = 3
 const sectionMinimum = 300
 
 export const demoWardrobe: Wardrobe = {
@@ -45,7 +48,7 @@ export type Edit =
   | { type: 'resize'; id: string; neighbor: string; width: number }
   | { type: 'reorder'; id: string; direction: -1 | 1 }
   | { type: 'filling'; id: string; filling: Filling; donor?: string }
-  | { type: 'appearance'; id: string; appearance: Partial<Pick<Section, 'material' | 'door'>> }
+  | { type: 'appearance'; id: string; appearance: Partial<Pick<Section, 'material' | 'door' | 'shelves'>> }
   | { type: 'add'; id: string }
   | { type: 'remove'; id: string }
 
@@ -173,8 +176,12 @@ export function applyEdit(wardrobe: Wardrobe, edit: Edit): EditResult {
   }
 
   if (edit.type === 'appearance') {
+    const shelves = edit.appearance.shelves
+    if (shelves !== undefined && (!Number.isInteger(shelves) || shelves < 1 || shelves > 7)) {
+      return invalid('Можно выбрать от одной до семи полок.')
+    }
     const next = { ...section, ...edit.appearance }
-    return next.door === section.door && next.material === section.material
+    return next.door === section.door && next.material === section.material && next.shelves === section.shelves
       ? success(wardrobe) : replaceSection(next)
   }
 
@@ -189,4 +196,9 @@ export function applyEdit(wardrobe: Wardrobe, edit: Edit): EditResult {
   }
 
   return invalid(`Для ящиков нужно минимум ${drawerMinimum} мм.`)
+}
+
+export function shelfLevels(section: Section) {
+  const count = section.shelves ?? 4
+  return Array.from({ length: count }, (_, index) => (index + 1) / (count + 1))
 }

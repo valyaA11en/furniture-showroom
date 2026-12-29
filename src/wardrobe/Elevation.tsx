@@ -1,8 +1,10 @@
+import { drawerCount, shelfLevels } from './model'
 import { useId, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
 import { applyEdit, fillings, resizeLimits, type Section, type Wardrobe } from './model'
 import type { Commit } from './Controls'
 
 type Props = {
+  readOnly?: boolean
   wardrobe: Wardrobe
   selected: string
   onSelect: (id: string) => void
@@ -27,7 +29,7 @@ function Interior({ section, x, y, width, height }: {
   height: number
 }) {
   const edge = 7
-  const lines = section.filling === 'shelves' ? [.21, .42, .63, .84] : [.19]
+  const lines = section.filling === 'shelves' ? shelfLevels(section) : [.19]
   const inset = x + edge
   const innerWidth = width - edge * 2
 
@@ -49,7 +51,7 @@ function Interior({ section, x, y, width, height }: {
             fill="none" stroke="#847763" strokeWidth="1.7" />
         })}
       </>}
-      {section.filling === 'drawers' && [0, 1, 2].map(index => {
+      {section.filling === 'drawers' && Array.from({ length: drawerCount }, (_, index) => index).map(index => {
         const drawerY = y + height * (.54 + index * .139)
         return <g key={index}>
           <rect x={inset} y={drawerY} width={innerWidth} height={height * .125} rx="1" fill={section.material === 'oak' ? '#cfab80' : '#fffdf8'} stroke="#6d6253" strokeWidth="1.3" />
@@ -60,7 +62,7 @@ function Interior({ section, x, y, width, height }: {
   )
 }
 
-export function Elevation({ wardrobe, selected, onSelect, onEdit, onPreview }: Props) {
+export function Elevation({ wardrobe, selected, onSelect, onEdit, onPreview, readOnly = false }: Props) {
   const [doors, setDoors] = useState(true)
   const [notice, setNotice] = useState('')
   const svg = useRef<SVGSVGElement>(null)
@@ -81,7 +83,7 @@ export function Elevation({ wardrobe, selected, onSelect, onEdit, onPreview }: P
   }
 
   function start(event: PointerEvent<SVGGElement>, left: Section, right: Section) {
-    if (event.button !== 0 || drag.current) return
+    if (readOnly || event.button !== 0 || drag.current) return
     const cursor = svgX(event)
     if (cursor === undefined) return
     event.preventDefault()
@@ -141,7 +143,7 @@ export function Elevation({ wardrobe, selected, onSelect, onEdit, onPreview }: P
     else if (event.key === 'ArrowRight') target = left.width + 10
     else return
     event.preventDefault()
-    if (drag.current) return
+    if (readOnly || drag.current) return
     const next = Math.max(min, Math.min(max, target))
     const error = onEdit({ type: 'resize', id: left.id, neighbor: right.id, width: next })
     onSelect(left.id)
@@ -214,7 +216,7 @@ export function Elevation({ wardrobe, selected, onSelect, onEdit, onPreview }: P
           const boundary = positions[index + 1]
           const { min, max } = resizeLimits(left, right)
           return (
-            <g key={left.id + ':' + right.id} className="divider" tabIndex={0} role="slider" aria-orientation="horizontal"
+            <g key={left.id + ':' + right.id} className="divider" tabIndex={readOnly ? -1 : 0} role="slider" aria-disabled={readOnly} aria-orientation="horizontal"
               aria-valuenow={left.width} aria-valuemin={min} aria-valuemax={max}
               aria-valuetext={`Секция ${index + 1}: ${left.width} мм, секция ${index + 2}: ${right.width} мм`}
               aria-label={`Перегородка между секциями ${index + 1} и ${index + 2}`}

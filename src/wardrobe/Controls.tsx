@@ -112,6 +112,8 @@ export function SectionControls({ wardrobe, section, onEdit }: {
         onChange={event => apply({ type: 'appearance', id: section.id, appearance: { door: event.target.checked } })} />
       Дверца
     </label>
+    {section.filling === 'shelves' && <NumberField label="Количество полок" min={1} max={7}
+      value={section.shelves ?? 4} onCommit={shelves => onEdit({ type: 'appearance', id: section.id, appearance: { shelves } })} />}
     <div className="section-actions">
       <button type="button" className="secondary" aria-label="Переместить секцию влево" disabled={index === 0}
         onClick={() => apply({ type: 'reorder', id: section.id, direction: -1 })}>←</button>
